@@ -1,5 +1,6 @@
 package ir.movie.repository;
 
+import ir.movie.exception.DatabaseConnectionException;
 import ir.movie.exception.DatabaseRepositoryException;
 import ir.movie.exception.MovieNotFoundException;
 import ir.movie.model.Movie;
@@ -100,12 +101,23 @@ public class MovieRepository {
         }
     }
 
-    public Movie update(int id, Movie newMovie) {
+    public int update(Movie newMovie) {
         try (
                 Connection connection = DatabaseConfig.getConnection();
-                PreparedStatement ps = connection.prepareStatement("")
+                PreparedStatement ps = connection.prepareStatement("UPDATE movies SET title = ? , director = ?, genre = ?, price = ?, stock = ? WHERE id = ?")
         ) {
+            ps.setString(1, newMovie.getTitle());
+            ps.setString(2, newMovie.getDirector());
+            ps.setString(3, newMovie.getGenre());
+            ps.setBigDecimal(4, newMovie.getPrice());
+            ps.setInt(5, newMovie.getStock());
+            ps.setInt(6, newMovie.getId());
 
+            return ps.executeUpdate();
+
+
+        } catch (SQLException e){
+            throw new DatabaseRepositoryException("Update failed!" + e.getMessage());
         }
     }
 
