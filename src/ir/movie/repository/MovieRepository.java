@@ -83,9 +83,9 @@ public class MovieRepository {
         ) {
             ps.setInt(1, id);
 
-            try(ResultSet rs = ps.executeQuery()){
-                if (rs.next()){
-                    return Optional.of(new Movie((rs.getInt(1),
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(new Movie((rs.getInt(1)),
                             rs.getString(2),
                             rs.getString(3),
                             rs.getString(4),
@@ -114,10 +114,21 @@ public class MovieRepository {
             ps.setInt(6, newMovie.getId());
 
             return ps.executeUpdate();
-
-
-        } catch (SQLException e){
+        } catch (SQLException e) {
             throw new DatabaseRepositoryException("Update failed!" + e.getMessage());
+        }
+    }
+
+    public int delete(int id) {
+        try (
+                Connection connection = DatabaseConfig.getConnection();
+                PreparedStatement ps = connection.prepareStatement("DELETE FROM movies WHERE id = ?")
+        ) {
+            ps.setInt(1, id);
+
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseRepositoryException("Delete failed!" + e.getMessage());
         }
     }
 
