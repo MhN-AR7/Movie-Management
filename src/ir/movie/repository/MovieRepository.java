@@ -1,6 +1,7 @@
 package ir.movie.repository;
 
 import ir.movie.exception.DatabaseRepositoryException;
+import ir.movie.exception.MovieNotFoundException;
 import ir.movie.model.Movie;
 import ir.movie.util.DatabaseConfig;
 
@@ -17,7 +18,7 @@ public class MovieRepository {
         try (
                 Connection connection = DatabaseConfig.getConnection();
                 PreparedStatement ps = connection.prepareStatement(query)
-                ) {
+        ) {
             ps.setInt(1, movie.getId());
             ps.setString(2, movie.getTitle());
             ps.setString(3, movie.getDirector());
@@ -29,8 +30,7 @@ public class MovieRepository {
             if (rs.next()) return rs.getInt("id");
 
             return 0;
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DatabaseRepositoryException("Insertion to Database Failed!");
         }
     }
@@ -42,10 +42,9 @@ public class MovieRepository {
                 PreparedStatement ps = connection.prepareStatement(query)
         ) {
             ps.setInt(1, id);
-             ResultSet rs = ps.executeQuery();
-             return rs.next();
-        }
-        catch (SQLException e) {
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
             throw new DatabaseRepositoryException("Exist Id in Database Failed!");
         }
     }
@@ -70,9 +69,35 @@ public class MovieRepository {
             }
 
             return movies;
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DatabaseRepositoryException("Find All in Database Failed!");
         }
     }
+
+    public Movie findById(int id) {
+        try (
+                Connection connection = DatabaseConfig.getConnection();
+                PreparedStatement ps = connection.prepareStatement("SELECT * FROM movies WHERE id = ?")
+        ) {
+            ps.setInt(1, id);
+
+            try(ResultSet rs = ps.executeQuery()){
+                if (rs.next()){
+                    return new Movie(rs.getInt(1),
+                            rs.getString(2),
+                            rs.getString(3),
+                            rs.getString(4),
+                            rs.getBigDecimal(5),
+                            rs.getInt(6));
+                } else {
+                    throw new MovieNotFoundException("Couldn't find movie with id: " + id);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseRepositoryException("Find by id query failed!" + e.getMessage());
+        }
+    }
+
+
 }
