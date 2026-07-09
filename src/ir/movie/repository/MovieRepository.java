@@ -8,6 +8,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MovieRepository {
     public Integer insert(Movie movie) {
@@ -45,6 +47,32 @@ public class MovieRepository {
         }
         catch (SQLException e) {
             throw new DatabaseRepositoryException("Exist Id in Database Failed!");
+        }
+    }
+
+    public List<Movie> findAll() {
+        String query = "SELECT * FROM movies";
+        try (
+                Connection connection = DatabaseConfig.getConnection();
+                PreparedStatement ps = connection.prepareStatement(query);
+                ResultSet rs = ps.executeQuery()
+        ) {
+            List<Movie> movies = new ArrayList<>();
+            while (rs.next()) {
+                movies.add(new Movie(
+                        rs.getInt(1),
+                        rs.getString(2),
+                        rs.getString(3),
+                        rs.getString(4),
+                        rs.getBigDecimal(5),
+                        rs.getInt(6)
+                ));
+            }
+
+            return movies;
+        }
+        catch (SQLException e) {
+            throw new DatabaseRepositoryException("Find All in Database Failed!");
         }
     }
 }
