@@ -11,9 +11,9 @@ public class MovieService {
 
     public Integer register(Movie movie) {
         if (movie.getId() <= 0)
-            throw new IllegalArgumentException("Id Cannot be Negative!");
+            throw new IllegalArgumentException("ID Cannot be Negative!");
         if (movieRepository.existById(movie.getId()))
-            throw new IllegalArgumentException("Id Already Exist!");
+            throw new IllegalArgumentException("ID Already Exist!");
         if (movie.getPrice().compareTo(BigDecimal.ZERO) < 0)
             throw new IllegalArgumentException("Rental Price Cannot be Negative!");
         if (movie.getStock() < 0)

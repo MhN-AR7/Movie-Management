@@ -69,7 +69,10 @@ public class Movie {
 
     @Override
     public String toString() {
-        return String.format("ID: %d | Title: %s | Director: %s\nGenre: %s | Price: %.2f | stock: %d",
+        return String.format("""
+                        ID: %d | Title: %s | Director: %s
+                        Genre: %s | Price: %.2f | stock: %d
+                        """,
                 id, title, director, genre, price, stock);
     }
 }
