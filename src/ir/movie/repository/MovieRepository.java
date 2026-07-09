@@ -1,0 +1,35 @@
+package ir.movie.repository;
+
+import ir.movie.exception.DatabaseRepositoryException;
+import ir.movie.model.Movie;
+import ir.movie.util.DatabaseConfig;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class MovieRepository {
+    public Integer insert(Movie movie) {
+        String query = "INSERT INTO movies VALUES (?,?,?,?,?,?) RETURNING id";
+        try (
+                Connection connection = DatabaseConfig.getConnection();
+                PreparedStatement ps = connection.prepareStatement(query)
+                ) {
+            ps.setInt(1, movie.getId());
+            ps.setString(2, movie.getTitle());
+            ps.setString(3, movie.getDirector());
+            ps.setString(4, movie.getGenre());
+            ps.setBigDecimal(5, movie.getPrice());
+            ps.setInt(6, movie.getStock());
+
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return rs.getInt("id");
+
+            return 0;
+        }
+        catch (SQLException e) {
+            throw new DatabaseRepositoryException("Insertion to Database Failed!");
+        }
+    }
+}

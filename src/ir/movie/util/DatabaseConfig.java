@@ -1,6 +1,6 @@
 package ir.movie.util;
 
-import ir.movie.exception.DatabaseException;
+import ir.movie.exception.DatabaseConnectionException;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -18,7 +18,7 @@ public class DatabaseConfig {
             return DriverManager.getConnection(URL, USERNAME, PASSWORD);
         }
         catch (SQLException e) {
-            throw new DatabaseException("Database Connection Failed!");
+            throw new DatabaseConnectionException("Database Connection Failed!");
         }
     }
 }
