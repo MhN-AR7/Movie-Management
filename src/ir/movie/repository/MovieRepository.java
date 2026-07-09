@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class MovieRepository {
     public Integer insert(Movie movie) {
@@ -74,7 +75,7 @@ public class MovieRepository {
         }
     }
 
-    public Movie findById(int id) {
+    public Optional<Movie> findById(int id) {
         try (
                 Connection connection = DatabaseConfig.getConnection();
                 PreparedStatement ps = connection.prepareStatement("SELECT * FROM movies WHERE id = ?")
@@ -83,14 +84,14 @@ public class MovieRepository {
 
             try(ResultSet rs = ps.executeQuery()){
                 if (rs.next()){
-                    return new Movie(rs.getInt(1),
+                    return Optional.of(new Movie((rs.getInt(1),
                             rs.getString(2),
                             rs.getString(3),
                             rs.getString(4),
                             rs.getBigDecimal(5),
-                            rs.getInt(6));
+                            rs.getInt(6)));
                 } else {
-                    throw new MovieNotFoundException("Couldn't find movie with id: " + id);
+                    return Optional.empty();
                 }
             }
 
@@ -99,5 +100,13 @@ public class MovieRepository {
         }
     }
 
+    public Movie update(int id, Movie newMovie) {
+        try (
+                Connection connection = DatabaseConfig.getConnection();
+                PreparedStatement ps = connection.prepareStatement("")
+        ) {
+
+        }
+    }
 
 }
