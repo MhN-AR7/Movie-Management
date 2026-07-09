@@ -32,4 +32,19 @@ public class MovieRepository {
             throw new DatabaseRepositoryException("Insertion to Database Failed!");
         }
     }
+
+    public boolean existById(Integer id) {
+        String query = "SELECT * FROM movies WHERE id = ?";
+        try (
+                Connection connection = DatabaseConfig.getConnection();
+                PreparedStatement ps = connection.prepareStatement(query)
+        ) {
+            ps.setInt(1, id);
+             ResultSet rs = ps.executeQuery();
+             return rs.next();
+        }
+        catch (SQLException e) {
+            throw new DatabaseRepositoryException("Exist Id in Database Failed!");
+        }
+    }
 }
